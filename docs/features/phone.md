@@ -276,7 +276,7 @@ fills the screen edge to edge in its own colour (white by day, `#172038` at nigh
 screen tall, the island floating on it and the two bars under it. Only the BOX changed; the
 engraving is re-fitted to the wider box (staves measured 43–347px → 26–370px at 393px). The
 "Sayfa okundu" note floats under the island. Never on the Sayfalar tab. ⭐ **The instrument view too**: no inner margin and no boxed bar card
-— the instrument and the bar's staff run edge to edge, the card is a band between hairlines, the
+— the instrument and the bar's staff run edge to edge, the card is a band with a hairline under it (none above, owner 2026-11-30), the
 controls keep a 16px gutter — and the room under the last line belongs to the sheet (card bottom =
 page bottom, measured). ⭐ **Instrument on top, the bar under it** (owner, 2026-11-29), overturning
 "the card goes first" on the phone: measured at 393×800 the bar card starts at 481px under the

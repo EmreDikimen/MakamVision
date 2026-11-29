@@ -4564,7 +4564,7 @@
   .kv-page[data-island][data-view="instrument"] .kv-measure {
     margin-inline: 0;
     border: 0;
-    border-top: 1px solid var(--rule);
+    /* No line between the instrument and its bar (owner, 2026-11-30): they are one answer. */
     border-bottom: 1px solid var(--rule);
     border-radius: 0;
     background: transparent;
