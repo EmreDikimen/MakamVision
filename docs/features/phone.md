@@ -68,8 +68,15 @@ pinned-top row described further down are the WIDE-window and pre-2026-11-25 sto
 └─────────────────────────────────┘
 ```
 
-⚙ (`#pitch-toggle`) opens `#transport-settings` as a sheet over the music — İmleci takip et first,
-then Ses, Ritim, Perde — and a tap on the dimmed page (`.kv-sheet-backdrop`) or on ⚙ closes it.
+⚙ (`#pitch-toggle`) opens `#transport-settings` as a sheet over the music, and a tap on the dimmed
+page (`.kv-sheet-backdrop`) or on ⚙ closes it. ⭐ **Its content is its own layout on the phone**
+(`ui/SettingsSheet.tsx`, design "D", owner 2026-11-29): voice CARDS, a sideways strip with all ten
+usuls (each chip draws its `pattern`), Metronom / Usul vuruşu as two pills, the page's makam
+candidates as chips plus "Tümü ›" — the native `#makam-select` laid invisibly over it —, the
+transposition select full width, Arıza işaretleri as three segments, Gece modu last. A wide window
+keeps the old rows and selects. ⭐ **İmleci takip et is in the docked BAR**, an icon square beside
+Çal / Dur (`.kv-dock-follow`, the same `#follow-playhead` checkbox); the bar's ⟲ is dropped to make
+room.
 ▶ and ■ are icons in the bar; their words stay for a screen reader. Vuruş sesi and Vurmalı çalgı
 appear only while Usul vuruşu is on (item 10; at every width): the sheet measured 840px of content
 with the drum off, 944 with it on. ⚠ `--pinned-h` is **0** while

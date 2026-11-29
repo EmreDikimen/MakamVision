@@ -3972,3 +3972,270 @@
     transition: none;
   }
 }
+
+/* ── The phone's ⚙ sheet, design "D" (2026-11-29, `ui/SettingsSheet.tsx`) ──────────────────────
+ * One look for every control: 12–14px radii, `--rule-strong` hairlines, a lit state that is the
+ * accent's soft fill plus an accent border (never a second colour). Heights are 44px minimum. */
+.kv-ss {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.kv-ss__sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kv-ss__h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.kv-ss__h > b {
+  font-weight: 500;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+.kv-ss__link {
+  border: 0;
+  background: none;
+  padding: var(--space-1) 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+/* A sideways strip that runs to the sheet's edge, so a cut-off chip says "there is more". */
+.kv-ss__strip {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin-right: calc(var(--space-4) * -1);
+  padding-right: var(--space-4);
+}
+.kv-ss__strip::-webkit-scrollbar {
+  display: none;
+}
+.kv-ss__strip > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+.kv-ss__card,
+.kv-ss__chip,
+.kv-ss__mk,
+.kv-ss__pill,
+.kv-ss__select,
+.kv-ss__seg {
+  box-sizing: border-box;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+}
+.kv-ss__card {
+  width: 80px;
+  height: 76px;
+  border-radius: 14px;
+  font-size: var(--text-xs);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.kv-ss__chip {
+  min-width: 84px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kv-ss__chip > small {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.kv-ss__beats {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.kv-ss__beats > i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule-strong);
+}
+.kv-ss__mk {
+  position: relative;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kv-ss__mk--all {
+  color: var(--accent);
+}
+/* The native select sits invisibly over "Tümü ›": a tap opens the phone's own picker. */
+.kv-ss__mk--all > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px; /* under 16px iOS zooms the page in on focus */
+  cursor: pointer;
+}
+.kv-ss__pills {
+  display: flex;
+  gap: var(--space-2);
+}
+.kv-ss__pill {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kv-ss__pill:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.kv-ss__pill:has(input:focus-visible),
+.kv-dock-follow:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.kv-ss__card[aria-pressed="true"],
+.kv-ss__chip[aria-pressed="true"],
+.kv-ss__pill[data-on] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent); /* gold at night, lapis by day — the theme's one working colour */
+}
+.kv-ss__chip[aria-pressed="true"] .kv-ss__beats > i {
+  background: var(--accent);
+}
+.kv-ss__mk[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.kv-ss__card:disabled,
+.kv-ss__chip:disabled,
+.kv-ss__mk:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.kv-ss__seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--paper-sunken);
+}
+.kv-ss__seg--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kv-ss__seg > button {
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kv-ss__seg > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+.kv-ss__drum {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.kv-ss__drum > .kv-ss__seg {
+  width: 170px;
+  flex: none;
+}
+.kv-ss__drum > input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.kv-ss__select {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  padding: 0 14px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.kv-ss .kv-makam {
+  width: 100%;
+}
+
+/* The docked bar's follow switch: an icon square beside Çal / Dur, lit while on. */
+.kv-dock-follow {
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.kv-dock-follow[data-on] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  /* Room for the follow square: the docked bar's tempo group tightens, and ⟲ is dropped there —
+     the natural tempo is one ± away and the bar has no width to hold a fifth control. */
+  .kv-transport--dock .kv-transport__items {
+    gap: 6px;
+  }
+  .kv-transport--dock .kv-tempo-reset {
+    display: none;
+  }
+  .kv-transport--dock .kv-field--tempo #bpm {
+    width: 3.2rem;
+  }
+  .kv-transport--dock .kv-field--tempo .kv-step {
+    width: 38px;
+    min-width: 38px;
+  }
+}

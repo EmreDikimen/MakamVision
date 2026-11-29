@@ -274,8 +274,8 @@ failure on 2026-09-05.
 `#follow-playhead[data-follow]` **and** `#sheet-surface[data-follow]` — the setting on the control
 AND on the thing that moves. ⚠ A checked box only proves it was clicked. ⚠ **Where it lives depends
 on the width** (2026-09-28): on a phone it is the first row of the settings sheet
-(`#row-follow` inside `#transport-settings`, since 2026-11-25 — open `#pitch-toggle` first), in the
-card head on a wide window — never both. Find it by id, never by its container.
+(since 2026-11-29 an icon square in the docked bar, `.kv-dock-follow`), in the card head on a wide
+window — never both. Find it by id, never by its container.
 
 The playhead carries `[data-omr="playhead"]`, because an attribute naming a bar cannot prove
 playback actually began there.
@@ -556,7 +556,7 @@ none of it. **Why the screen is shaped this way, and every measurement behind it
 | `#app` | `data-mtab` = `nota` \| `duzenle` \| `pages`, plus `data-fullscreen`, `data-pitch` and `data-view` (`sheet` \| `instrument`) |
 | `#mobile-tabs` | `data-tab`; each button `[data-tab-id]` |
 | `#pitch-toggle` | `aria-expanded` — on the Nota tab the ⚙ inside the docked bar, opening `#transport-settings` as a bottom sheet (2026-11-25; `.kv-sheet-backdrop` closes it too) |
-| `#transport-settings` | the fold's content: `#row-sound`, `#row-rhythm`, `#row-pitch` |
+| `#transport-settings` | the fold's content: `#row-sound`, `#row-rhythm`, `#row-pitch`. ⚠ On a phone (docked) it is `ui/SettingsSheet.tsx`: voices are `[data-voice]` buttons, usuls `[data-usul]`, makam chips `[data-makam]` beside `#makam-select`, the kit `[data-percussion-kit]` with `aria-pressed` buttons, accidentals `[data-accidentals]` — no `#instrument`, `#percussion-kit` select there; those are wide-window only |
 | `#voice-field` | the voice select, inside `#row-sound`; its `.kv-hint` status line sits on its own line UNDER the select |
 | `#bpm` | the tempo box |
 | `#bpm-down` / `#bpm-up` | its ± pair, at every width |

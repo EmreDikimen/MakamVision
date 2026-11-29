@@ -42,6 +42,7 @@ import { VOICES, type VoiceId } from "../audio/instruments";
 import type { VoiceStatus } from "../audio/webAudioBackend";
 import type { AccidentalMode } from "../score/vexNotes";
 import { MakamIntonation } from "./MakamIntonation";
+import { SettingsSheet } from "./SettingsSheet";
 import { TR } from "./strings";
 import { PauseIcon, PlayIcon, StopIcon } from "./PlayIcons";
 
@@ -180,6 +181,7 @@ export function TransportBar({
   follow,
   dock,
   sheetExtra,
+  makamCandidates = [],
 }: {
   canPlay: boolean;
   playState: "stopped" | "playing" | "paused";
@@ -245,6 +247,8 @@ export function TransportBar({
   dock?: boolean;
   /** Docked only: the sheet's last row — the light / dark switch (UI review item 8, 2026-11-25). */
   sheetExtra?: ReactNode;
+  /** Docked only: the page's own makam candidates, best first (the sheet's chips). */
+  makamCandidates?: readonly string[];
 }) {
   // How many strokes the SELECTED usul has. 0 means its pattern has not been written yet
   // (packages/core/src/usul.ts) — the checkbox says so instead of silently playing nothing, and
@@ -436,11 +440,37 @@ export function TransportBar({
             </button>
           </div>
 
+          {/* ⭐ DOCKED: İmleci takip et is an icon BESIDE Çal / Dur (owner, 2026-11-29 — "başlat /
+              durdur yanında olması gerekiyor"). A real checkbox, so `#follow-playhead` is the same
+              element a check reads at any width; lit gold while on. */}
+          {dock && follow && (
+            <label
+              className="kv-dock-follow"
+              data-on={follow.on ? "1" : undefined}
+              title={follow.on ? TR.settings.followOn : TR.settings.followOff}
+            >
+              <input
+                id="follow-playhead"
+                type="checkbox"
+                className="kv-visually-hidden"
+                aria-label={TR.card.follow}
+                data-follow={follow.on ? "on" : "off"}
+                checked={follow.on}
+                onChange={(e) => follow.onChange(e.target.checked)}
+              />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 5h16M4 10h9M4 15h7" />
+                <path d="M17 11v9" />
+                <path d="M14 17l3 3 3-3" />
+              </svg>
+            </label>
+          )}
+
           <label
             className={`kv-field kv-field--tempo${canPlay ? "" : " is-disabled"}`}
             title={naturalBpm ? TR.transport.tempoTitle(naturalBpm) : undefined}
           >
-            <span>{TR.transport.tempo}</span>
+            <span>{dock ? "♩" : TR.transport.tempo}</span>
             {/* ⚠ **A CONTROLLED NUMBER BOX MUST ACCEPT THE HALF-TYPED STATES, OR IT CANNOT BE
                 TYPED IN AT ALL** (owner, 2026-09-26: *"telefonda parça hızını değiştiremiyorum,
                 input kutusuna bir şey yazamıyorum"*). This used to commit straight from the event
@@ -590,24 +620,6 @@ export function TransportBar({
           layout: the rows stay flex items of `.kv-transport`. The fold animates ONE grid row from
           0fr to 1fr, and two siblings cannot collapse together without something to hold them. */}
       <div className="kv-transport__body">
-      {/* Docked (phone, Nota tab): İmleci takip et is the sheet's first line — see `dock`. */}
-      {follow && dock && (
-        <div className="kv-transport__row" id="row-follow">
-        <div className="kv-transport__follow">
-            <label className="kv-toggle" title={TR.card.followTitle}>
-              <input
-                id="follow-playhead"
-                type="checkbox"
-                className="kv-toggle__input"
-                data-follow={follow.on ? "on" : "off"}
-                checked={follow.on}
-                onChange={(e) => follow.onChange(e.target.checked)}
-              />
-              <span>{TR.card.follow}</span>
-            </label>
-          </div>
-        </div>
-      )}
       {/* ⚠ **THE VOICE LIVES HERE, NOT IN THE PINNED ROW** (owner, 2026-09-26: *"Çalgı sesi kısmı
           ben aşağı kaydırdıkça gelmesin, o daha fazla ayar kısmında durabilir"*). It is set ONCE
           before playing, so it has no business in the row that stays on screen while you read —
@@ -615,6 +627,40 @@ export function TransportBar({
           part of the fold, with the other things you choose and then stop thinking about.
           ⚠ Its own row rather than joined to Ritim: a `Çalgı sesi` under a caption reading RİTİM
           would be a lie about what the group is. */}
+      {dock ? (
+        <SettingsSheet
+          open={!!pitchOpen}
+          canPlay={canPlay}
+          voice={voice}
+          onVoice={onVoice}
+          voiceStatus={voiceStatus}
+          usulName={usulName}
+          onUsul={onUsul}
+          metronome={metronome}
+          onMetronome={onMetronome}
+          percussion={percussion}
+          onPercussion={onPercussion}
+          strokeCount={strokeCount}
+          percussionVolume={percussionVolume}
+          onPercussionVolume={onPercussionVolume}
+          percussionKit={percussionKit}
+          onPercussionKit={onPercussionKit}
+          makamSlug={makamSlug}
+          onMakam={onMakam}
+          makamOptions={makamOptions}
+          makamUsage={makamUsage}
+          makamCandidates={makamCandidates}
+          transpose={transpose}
+          transposeOptions={transposeOptions}
+          onTranspose={onTranspose}
+          transposeLinked={transposeLinked}
+          onTransposeAdvanced={onTransposeAdvanced}
+          accidentalMode={accidentalMode}
+          onAccidentalMode={onAccidentalMode}
+          extra={sheetExtra}
+        />
+      ) : (
+      <>
       <div className="kv-transport__row" id="row-sound">
         <span className="kv-transport__caption">{TR.transport.groupSound}</span>
         <div className="kv-transport__items">
@@ -860,11 +906,7 @@ export function TransportBar({
           </label>
         </div>
       </div>
-      {dock && sheetExtra && (
-        <div className="kv-transport__row" id="row-look">
-          <span className="kv-transport__caption">{TR.theme.group}</span>
-          <div className="kv-transport__items">{sheetExtra}</div>
-        </div>
+      </>
       )}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { BrandMark } from "./ui/BrandMark";
 import { DEFAULT_KIT, type KitId } from "./audio/strokeKits";
 import {
   DEFAULT_VIOLIN_TUNING,
+  detectMakam,
   type MakamDetection,
   type Measure,
   type NoteEvent,
@@ -604,6 +605,12 @@ export function App() {
   // written spelling — the rules match a written letter+accidental, and `transposeDoc` respells
   // every note from its koma, so by then the letters they key on are gone. Keyed by event index
   // so the result survives a transpose and can be applied on the far side of it.
+  /** The page's own makam candidates, best first — the phone sheet's makam chips. */
+  const makamCandidates = useMemo(() => {
+    if (!doc) return [];
+    const d = detectMakam(doc);
+    return [d.slug, ...d.alternatives].filter((s): s is string => !!s);
+  }, [doc]);
   const makamDeltas = useMemo(() => makamKomaDeltas(doc, makamSlug), [doc, makamSlug]);
 
   // The same answer, per RULE rather than per note, for the line beside the picker: which written
@@ -1367,6 +1374,7 @@ export function App() {
             // ⭐ On a phone the light / dark switch lives at the bottom of the ⚙ sheet (UI review
             // item 8, 2026-11-25) — it was also in the card's corner, crowding the title.
             sheetExtra={<ThemeSwitch theme={theme} onTheme={setTheme} withLabel />}
+            makamCandidates={makamCandidates}
           />
 
           {isPhone && readNote && saved?.id === readNote.id && !editMode && !fullScreen && (

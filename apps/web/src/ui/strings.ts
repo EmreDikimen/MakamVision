@@ -111,6 +111,19 @@ export const TR = {
     done: "Tamam",
   },
 
+  // The phone's ⚙ sheet (`ui/SettingsSheet.tsx`, 2026-11-29). Everything else it says is the
+  // transport's own copy above, so a wide window and a phone name each setting the same way.
+  settings: {
+    voiceDefault: "Varsayılan",
+    allMakams: "Tümü ›",
+    accEvery: "Her notada",
+    accKeysig: "Satır başı",
+    accMeasure: "Ölçü boyu",
+    // The docked bar's follow switch is an icon; this is what a screen reader and a long-press say.
+    followOn: "İmleci takip et — açık",
+    followOff: "İmleci takip et — kapalı",
+  },
+
   // The light / dark switch (2026-10-01).
   theme: {
     label: "Gece modu",
