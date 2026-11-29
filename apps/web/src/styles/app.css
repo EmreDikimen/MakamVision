@@ -4618,3 +4618,14 @@
     margin-top: -28px;
   }
 }
+@media (max-width: 700px) {
+  /* No sideways scrollbar under the bar's notation (owner, 2026-11-30). Measured: no bar of a
+     60-bar piece overflows at 360/375/393/412px — the bar seen on a real phone is a sub-pixel
+     overflow from its fractional width. A genuinely wide bar still slides under a finger. */
+  .kv-page[data-island] .kv-measure__sheet {
+    scrollbar-width: none;
+  }
+  .kv-page[data-island] .kv-measure__sheet::-webkit-scrollbar {
+    display: none;
+  }
+}

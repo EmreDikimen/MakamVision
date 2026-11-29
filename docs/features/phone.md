@@ -284,7 +284,9 @@ page bottom, measured). ⭐ **Instrument on top, the bar under it** (owner, 2026
 "the card goes first" on the phone: measured at 393×800 the bar card starts at 481px under the
 kanun, 854 under the violin, 830 under the clarinet — the last two below the first screen. Inside the bar card the STAFF comes first, then "Ölçü n / N", the
 arrows and the buttons (owner, same day), and the staff gives back 28px of its ~80px ledger-line
-headroom: instrument-to-staff-lines went 117px → 89px under the kanun.
+headroom: instrument-to-staff-lines went 117px → 89px under the kanun. Its sideways scrollbar is never drawn on a phone (owner,
+2026-11-30): no bar of a 60-bar piece overflowed at 360/375/393/412px, so the bar a real phone showed
+was a sub-pixel overflow; a genuinely wide bar still slides under a finger.
 
 ⭐ **A one-time tour shows the new layout** (owner, 2026-11-29): three spotlight steps — the docked
 bar, ⚙, the Düzenle tab — on the first score on the Nota tab, after any prompt closes. A reader
