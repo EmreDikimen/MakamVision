@@ -560,8 +560,8 @@ none of it. **Why the screen is shaped this way, and every measurement behind it
 | `#voice-field` | the voice select, inside `#row-sound`; its `.kv-hint` status line sits on its own line UNDER the select |
 | `#bpm` | the tempo box |
 | `#bpm-down` / `#bpm-up` | its ± pair, at every width |
-| `#fullscreen-on` | the expand mark in the card head's top-right corner — ⚠ **not on `duzenle`** |
-| `#export-toggle` | the save menu's button, same corner — ⚠ **not on `duzenle`** |
+| `#fullscreen-on` | the expand mark in the card head's top-right corner — ⚠ **not on `duzenle`**. On a phone (2026-11-29) it is the island's icon (`#score-island`), on every tab that shows the island |
+| `#export-toggle` | the save menu's button, same corner — ⚠ **not on `duzenle`**. On a phone it is the island's download icon |
 | `#fullscreen-bar` | `#fs-play[data-play-state]`, `#fs-stop`, `#fs-exit` |
 | `#palette-undo` / `#palette-redo` | the toolbox's undo pair, in its fixed foot |
 

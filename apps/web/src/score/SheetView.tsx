@@ -78,6 +78,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { useViewport } from "../browser/usePhone";
 import { engraveScore } from "./engrave";
@@ -192,7 +193,16 @@ export function SheetView({
    * screen and the saved file say the same thing. Without it the header is the document's own
    * (`render.ts` passes none), and on a read page that title is only the upload's file name.
    */
-  heading?: { name: string; transposed: string | null };
+  heading?: {
+    name: string;
+    transposed: string | null;
+    /** The name is a BUTTON with a small pencil when set (phone, 2026-11-29): tap it to rename.
+     *  ⚠ Never passed to the export stage or a render job — the saved caption is plain text. */
+    onEdit?: () => void;
+    /** Shown in the name's place while it is being renamed (`RenameField`). */
+    editor?: ReactNode;
+    editLabel?: string;
+  };
   /** `id` of the positioned surface, and the `data-omr` marker on the SVG. ⚠ Both are overridden by
    *  the card rather than shared: two elements answering to one id is exactly what the DOM-state
    *  contract in CLAUDE.md exists to keep out, and `sheet-svg` must keep meaning THE PAGE'S SCORE —
@@ -974,7 +984,25 @@ export function SheetView({
   // then the makam and form; without one, exactly as before.
   const titleLines = heading ? (
     <>
-      <div style={{ fontSize: 18, fontWeight: 700, fontStyle: "italic" }}>{heading.name}</div>
+      {heading.editor ? (
+        <div className="kv-title-edit">{heading.editor}</div>
+      ) : heading.onEdit ? (
+        <button
+          type="button"
+          className="kv-title-btn"
+          data-omr="title-rename"
+          aria-label={heading.editLabel}
+          onClick={heading.onEdit}
+          style={{ fontSize: 18, fontWeight: 700, fontStyle: "italic" }}
+        >
+          {heading.name}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 20l1-4L16 5a2 2 0 0 1 3 3L8 19z" />
+          </svg>
+        </button>
+      ) : (
+        <div style={{ fontSize: 18, fontWeight: 700, fontStyle: "italic" }}>{heading.name}</div>
+      )}
       {heading.transposed && <div style={{ fontSize: 13, fontStyle: "italic" }}>{heading.transposed}</div>}
       {header.makamForm && <div style={{ fontSize: 15, fontStyle: "italic" }}>{header.makamForm}</div>}
     </>

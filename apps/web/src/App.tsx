@@ -89,7 +89,9 @@ import type { RawDecode } from "./ui/DecodePanel";
 import { RecentPages } from "./ui/RecentPages";
 import { type RepeatSpan, detectRepeats, injectRepeats } from "@turkish-omr/core/labels/repeats";
 import { SHEET_CONTENT_WIDTH, SHEET_SIDE_MARGIN } from "./score/layout";
-import { ScoreCard } from "./ui/ScoreCard";
+import { ScoreCard, cardMeta } from "./ui/ScoreCard";
+import { ScoreIsland, SeekHintToast } from "./ui/ScoreIsland";
+import { RenameField } from "./ui/RenameField";
 import type { ScoreStructure } from "@turkish-omr/core/labels/stitch";
 import { SheetView } from "./score/SheetView";
 import { markTargets, openRepeatBar } from "@turkish-omr/core/labels/structure-edit";
@@ -716,6 +718,33 @@ export function App() {
       transposed: label ? TR.card.transposed(label) : null,
     };
   }, [doc, saved?.name, transpose]);
+  /**
+   * The heading the SCREEN draws: on a phone, a stored page's name is a button with a small pencil,
+   * and tapping it renames right there (owner, 2026-11-29). ⚠ The export stage keeps `heading` —
+   * the saved caption is plain text — and a render job gets neither.
+   */
+  const [renamingTitle, setRenamingTitle] = useState(false);
+  const screenHeading = useMemo(() => {
+    if (!heading || !isPhone || !saved) return heading;
+    const id = saved.id;
+    return {
+      ...heading,
+      editLabel: TR.island.editTitle(heading.name),
+      onEdit: () => setRenamingTitle(true),
+      editor: renamingTitle ? (
+        <RenameField
+          id={id}
+          value={saved.name}
+          onCommit={(name) => {
+            setRenamingTitle(false);
+            renameRecent(id, name);
+          }}
+          onCancel={() => setRenamingTitle(false)}
+        />
+      ) : undefined,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heading, isPhone, saved, renamingTitle]);
 
   const drawnDoc = useMemo(() => {
     const written = displayDoc ?? doc;
@@ -1317,6 +1346,8 @@ export function App() {
       // ⚠ Which view the card is showing, so the stylesheet can treat the instrument page
       // differently from the score page — see the sticky head in the phone block.
       data-view={doc ? viewMode : undefined}
+      // Phone with a score: the floating island is up, and the page leaves room for it.
+      data-island={isPhone && doc && !fullScreen ? "1" : undefined}
       // ⚠ A RENDER JOB (the URL carries `mode`, the same test as SIG_TOLERANT). contract.css then
       // hides every piece of chrome and pins the score's position on the page in fixed pixels, so
       // the strips render.ts cuts are independent of the app's design: a new font above the score
@@ -1443,9 +1474,24 @@ export function App() {
             </div>
           )}
 
+          {isPhone && !fullScreen && (
+            <ScoreIsland
+              viewMode={viewMode}
+              onViewMode={applyViewMode}
+              meta={cardMeta(doc, makamSlug, timeline?.totalMs ?? null, false)}
+              onExport={runExport}
+              onFullScreen={() => applyFullScreen(true)}
+            />
+          )}
+          {/* After the read note, never beside it: two messages at once read as noise. */}
+          <SeekHintToast
+            show={isPhone && mobileTab === "nota" && viewMode === "sheet" && !editMode && !fullScreen && !(readNote && saved?.id === readNote.id)}
+          />
+
           <ScoreCard
             doc={doc}
             makamSlug={makamSlug}
+            bare={isPhone}
             // The heading shows the name the reader gave this page, and offers to change it. Null
             // for anything that is not a stored page, which then reads the document as it always did.
             pageId={saved?.id ?? null}
@@ -1496,6 +1542,7 @@ export function App() {
               // calls `buildTimeline` itself. Full reasoning in the two files' headers.
               timeline && perf && drawnDoc && (
                 <InstrumentView
+                  chips={isPhone}
                   doc={perf.doc}
                   // ⚠ The WRITTEN score, for the measure card only — the same document the sheet
                   // draws, so a bar inside a repeat is ONE bar there however often it sounds. The
@@ -1522,7 +1569,7 @@ export function App() {
             ) : (
               drawnDoc && (
               <SheetView
-                heading={heading}
+                heading={screenHeading}
                 doc={drawnDoc}
                 // ⚠ The ONLY way the drawing is resized, and it is a re-engrave, not a zoom: fewer
                 // bars per system at the same note size. `.kv-score` may never be scaled — that

@@ -92,6 +92,7 @@ export function InstrumentView({
   renderBar,
   tuning,
   onTuning,
+  chips = false,
 }: {
   /** The PERFORMANCE document — what the three instrument drawings read. See the ⚠ at the call
    *  site in App: on a folded score the written page has no event under a second-pass index. */
@@ -120,6 +121,9 @@ export function InstrumentView({
    *  switch would look like a bug rather than a default. */
   tuning: ViolinTuning;
   onTuning: (t: ViolinTuning) => void;
+  /** PHONE (2026-11-29, design "Ü3"): the instrument is three chips instead of a select. A wide
+   *  window keeps `#instrument-pick`, which `smoke:editor` drives. */
+  chips?: boolean;
 }) {
   // ⚠ The load note is shown only for the instrument actually chosen here. `voiceStatus` reports
   // whatever the transport last asked for, so without this a clarinet download would appear to be
@@ -129,6 +133,21 @@ export function InstrumentView({
   return (
     <div id="instrument-view" className="kv-instrument" data-omr="instrument-view" data-instrument={instrument}>
       <div className="kv-instrument__picker">
+        {chips ? (
+          <div className="kv-instr-chips" role="group" aria-label={TR.instrument.pick} data-instrument={instrument}>
+            {INSTRUMENTS.map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                data-instrument-chip={i.id}
+                aria-pressed={instrument === i.id}
+                onClick={() => onInstrument(i.id)}
+              >
+                {i.label}
+              </button>
+            ))}
+          </div>
+        ) : (
         <label className="kv-field" htmlFor="instrument-pick">
           <span>{TR.instrument.pick}</span>
           {/* ⚠ `#instrument-pick`, NOT `#instrument` — the transport's voice picker already owns
@@ -148,6 +167,7 @@ export function InstrumentView({
             ))}
           </select>
         </label>
+        )}
         {/* ⚠ Both lines say what is SOUNDING, not what this picker shows. Since 2026-09-04 a switch
             made while the piece plays keeps the previous recording going until the new one lands
             (`webAudioBackend.ensureVoice`), so during a download — and after a FAILED one — the two

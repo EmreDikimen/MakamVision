@@ -258,6 +258,19 @@ folded it would be left with a shut toolbox and no way to open it. The wide wind
 ⭐ **A grab bar says so** (owner, 2026-09-28): the 40×5px rounded bar in the title bar's top edge, the
 mark every phone bottom sheet carries. Phone only, decoration only — the bar under it is the target.
 
+⭐ **THE FLOATING ISLAND REPLACES THE CARD HEAD ON A PHONE** (owner, 2026-11-29, design "Ü3",
+`ui/ScoreIsland.tsx`). No title box: the score starts at the top under a frosted capsule — the view
+switch (`#view-sheet` / `#view-instrument`, icons with labels until the reader's first scroll ever,
+`kvIslandLabels`), the info line, then download (`#export-toggle` → `#export-png` / `#export-pdf`)
+and full screen (`#fullscreen-on`) as icons — no ⋯ menu (owner). Scrolled past the header it
+collapses to two pills (`data-collapsed`). `ScoreCard` renders no head on a phone (`bare`), so every
+id stays single. ⭐ **The engraved title renames the page**: on a stored page it is a button with a
+small pencil (`[data-omr="title-rename"]`, `SheetView`'s `heading.onEdit`), opening the same
+`RenameField` in place; the export stage and a render job get the plain title. The reading hint is a
+one-time toast (`[data-omr="seek-hint"]`, `kvSeekHintSeen`) and waits for the read note to close. In
+the instrument view the instrument is chips (`[data-instrument-chip]`); `#instrument-pick` is the
+wide window's.
+
 ⭐ **A one-time tour shows the new layout** (owner, 2026-11-29): three spotlight steps — the docked
 bar, ⚙, the Düzenle tab — on the first score on the Nota tab, after any prompt closes. A reader
 whose browser held a stored page at boot is told "Arayüz yenilendi", anyone else "Kısa bir

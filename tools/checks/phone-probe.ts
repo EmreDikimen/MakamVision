@@ -221,7 +221,10 @@ async function main() {
     await page.locator("#view-instrument").click();
     await page.waitForSelector("#instrument-view", { timeout: 10000 });
     await answerVoicePrompt(page, "cancel"); // the probe measures layout, not sound
-    await page.locator("#instrument-pick").selectOption("kanun");
+    // On a phone the instrument is chips since 2026-11-29 (`InstrumentView`'s `chips`).
+    if (await page.locator('[data-instrument-chip="kanun"]').count())
+      await page.locator('[data-instrument-chip="kanun"]').click();
+    else await page.locator("#instrument-pick").selectOption("kanun");
     await answerVoicePrompt(page, "cancel");
     await page.waitForSelector("#kanun", { timeout: 10000 });
     await page.waitForTimeout(400);

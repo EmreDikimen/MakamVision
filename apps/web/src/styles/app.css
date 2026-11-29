@@ -4239,3 +4239,263 @@
     min-width: 38px;
   }
 }
+
+/* ── The floating island over the score (phone, 2026-11-29, design "Ü3", `ui/ScoreIsland.tsx`) ──
+ * A frosted capsule fixed at the top: the view switch, the info line, ⋯. Scrolled down it
+ * collapses to two small pills (`data-collapsed`) so the music shows between them. The page leaves
+ * room for it (`#app[data-island]`). Below the docked bar's sheet (43) and the tab bar (45). */
+.kv-island {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  left: 12px;
+  right: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.kv-island__seg {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 22px;
+  background: var(--paper-sunken);
+}
+.kv-island__seg > button {
+  height: 38px;
+  min-width: 42px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.kv-island__seg > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.kv-island__meta {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  transition: opacity 160ms ease;
+}
+.kv-island__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: 22px;
+}
+.kv-island__btn {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.kv-island__btn[data-popup-open] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* Collapsed: the capsule's ground goes, the two ends become pills of their own. */
+.kv-island[data-collapsed] {
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.kv-island[data-collapsed] .kv-island__meta {
+  opacity: 0;
+  pointer-events: none;
+}
+.kv-island[data-collapsed] .kv-island__seg,
+.kv-island[data-collapsed] .kv-island__end {
+  border: 1px solid var(--rule-strong);
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+.kv-island__menu {
+  min-width: 270px;
+  max-width: calc(100vw - 24px);
+  padding-bottom: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 18px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-modal);
+  color: var(--ink);
+  overflow: hidden;
+  outline: none;
+}
+.kv-island__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: var(--text-base);
+  cursor: pointer;
+  outline: none;
+}
+.kv-island__item > svg {
+  color: var(--ink-soft);
+  flex: none;
+}
+.kv-island__item > small {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+}
+.kv-island__item[data-highlighted] {
+  background: var(--accent-soft);
+}
+.kv-island__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--rule);
+}
+@media (max-width: 700px) {
+  /* Room above the score for the island. */
+  .kv-page[data-island] {
+    padding-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px + var(--space-3));
+  }
+  /* The instrument view's head used to stick under the pinned row; the island owns the top now. */
+  .kv-page[data-island][data-view="instrument"] .kv-card__head {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv-island,
+  .kv-island__seg > button,
+  .kv-island__meta {
+    transition: none;
+  }
+}
+
+/* The engraved title as a rename button (phone, stored page). It inherits the header's own type,
+   so it reads as the same title with a small pencil — not as a control. */
+.kv-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.kv-title-btn > svg {
+  color: var(--accent); /* gold at night, lapis by day — a faint ink-coloured pencil was missed */
+  flex: none;
+}
+.kv-title-btn:active {
+  background: var(--accent-soft);
+}
+.kv-title-edit {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  font-style: normal;
+}
+
+/* The one-time "tap a bar" toast, above the docked bar. */
+.kv-seektoast {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: calc(var(--mtabs-real-h, 62px) + var(--dock-h, 61px) + 14px);
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 24px;
+  background: var(--paper-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  animation: kv-tour-card 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kv-seektoast > svg {
+  color: var(--accent);
+  flex: none;
+}
+.kv-seektoast > span {
+  flex: 1;
+}
+.kv-seektoast > button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  cursor: pointer;
+}
+.kv-page:not([data-mtab="nota"]) .kv-seektoast {
+  display: none;
+}
+
+/* The instrument as chips (phone). */
+.kv-instr-chips {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.kv-instr-chips > button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.kv-instr-chips > button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}

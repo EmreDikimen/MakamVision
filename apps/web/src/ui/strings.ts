@@ -124,6 +124,16 @@ export const TR = {
     followOff: "İmleci takip et — kapalı",
   },
 
+  // The phone's floating island over the score (`ui/ScoreIsland.tsx`, 2026-11-29).
+  island: {
+    views: "Görünüm",
+    instrumentShort: "Enstrüman",
+    png: "Resim olarak indir",
+    pdf: "A4 sayfa olarak indir",
+    // The engraved title is a button on a stored page: this is what a screen reader says for it.
+    editTitle: (name: string) => `${name} — adını değiştir`,
+  },
+
   // The light / dark switch (2026-10-01).
   theme: {
     label: "Gece modu",

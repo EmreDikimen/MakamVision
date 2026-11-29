@@ -22,6 +22,21 @@ export type ViewMode = "sheet" | "instrument";
 /** "tatyos efendi" → "Tatyos Efendi" — the corpus stores names lowercase. */
 const titleCase = (s: string): string => s.replace(/(^|\s)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("tr"));
 
+/** The card's info line ("Uşşak · Sofyan · Tatyos Efendi · 3:00") — also the phone island's. */
+export function cardMeta(
+  doc: NoteModelDocument,
+  makamSlug: string,
+  totalMs: number | null,
+  withComposer = true,
+): string {
+  return TR.card.meta([
+    makamSlug ? makamDisplay(makamSlug) : "",
+    doc.usul ? (findUsul(doc.usul)?.label ?? titleCase(doc.usul)) : "",
+    withComposer && doc.composer ? titleCase(doc.composer) : "",
+    totalMs == null ? "" : duration(totalMs),
+  ]);
+}
+
 function duration(totalMs: number): string {
   const s = Math.round(totalMs / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -30,6 +45,7 @@ function duration(totalMs: number): string {
 export function ScoreCard({
   doc,
   makamSlug,
+  bare = false,
   pageId,
   pageName,
   onRename,
@@ -54,6 +70,12 @@ export function ScoreCard({
   /** The makam IN USE (the prompt's or ⚙'s choice), "" for none — what the info line names, so it
    *  always matches what plays. `doc.makam` is what the file said, which a decoded page leaves empty. */
   makamSlug: string;
+  /**
+   * PHONE (2026-11-29, design "Ü3"): no head and no reading hint — the floating island
+   * (`ScoreIsland`) carries the view switch, the menu and the info line, and a one-time toast says
+   * the hint. ⚠ Not hidden by CSS but NOT RENDERED, so `#view-sheet` and friends stay single ids.
+   */
+  bare?: boolean;
   /**
    * The stored record this score IS, when it is one, and the name the reader gave it.
    *
@@ -120,6 +142,7 @@ export function ScoreCard({
     // floating `.kv-toolbox` rendered from App, outside the card entirely, and the score keeps its
     // full width whether you are editing or not.
     <section className="kv-card">
+      {!bare && (
       <header className="kv-card__head">
         {/* ⚠ **THE CLASSIC EXPAND MARK, IN THE TOP-RIGHT CORNER** (owner, 2026-09-26: *"tam ekranı
             da buton şeklinde değil de sağ üst köşede birbirinin zıttını gösteren 2 ok şeklinde
@@ -249,12 +272,7 @@ export function ScoreCard({
             </span>
           )}
           <span className="kv-card__meta">
-            {TR.card.meta([
-              makamSlug ? makamDisplay(makamSlug) : "",
-              doc.usul ? (findUsul(doc.usul)?.label ?? titleCase(doc.usul)) : "",
-              doc.composer ? titleCase(doc.composer) : "",
-              totalMs == null ? "" : duration(totalMs),
-            ])}
+            {cardMeta(doc, makamSlug, totalMs)}
           </span>
         </h2>
 
@@ -357,6 +375,7 @@ export function ScoreCard({
         </div>
 
       </header>
+      )}
 
       {/* ⚠ Nothing may nest inside `.kv-score`: that container is screenshotted by rect for
           training strips, so nothing may set a font in it or transform it. The edit toolbox is
@@ -366,7 +385,7 @@ export function ScoreCard({
       {/* ⚠ The reading hint sits ABOVE the sheet (owner, 2026-10-01): under it, it was sixty staff
           systems down, where nobody reads it. A render job hides it with every other card child
           (contract.css), so it cannot move a training strip. */}
-      {!editMode && viewMode === "sheet" && (
+      {!bare && !editMode && viewMode === "sheet" && (
         <p className="kv-hint kv-hint--lead">{touch ? TR.card.hintSheetTouch : TR.card.hintSheet}</p>
       )}
       <div className="kv-score kv-paper">{children}</div>
