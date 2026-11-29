@@ -296,6 +296,75 @@ export function TransportBar({
   }, [bpm, onBpm, setDraft]);
 
   const pinnedRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * ⭐ PULL THE SHEET DOWN TO CLOSE IT (owner, 2026-11-30: "ayarları aşağı kaydırdığımda ayarlar
+   * kapanmalı") — the gesture every phone bottom sheet answers to. Docked and open only.
+   *  - It starts only when the sheet's content is at its TOP: lower down, a downward swipe still
+   *    scrolls the settings back up, as before.
+   *  - The sheet follows the finger; let go past `CLOSE_PX`, or with a flick faster than
+   *    `CLOSE_SPEED`, and it closes through `onPitch` (the CSS then slides it away). Short of that it
+   *    springs back.
+   *  - `touchmove` is non-passive so the page does not scroll — and the browser does not
+   *    pull-to-refresh — while the sheet is being dragged.
+   */
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const onPitchRef = useRef(onPitch);
+  onPitchRef.current = onPitch;
+  useEffect(() => {
+    const el = settingsRef.current;
+    if (!el || !dock || !pitchOpen) return;
+    const CLOSE_PX = 90;
+    const CLOSE_SPEED = 0.6; // px per ms
+    let startY = 0;
+    let startT = 0;
+    let atTop = false;
+    let dy = 0;
+    let dragging = false;
+    const reset = () => {
+      el.style.transform = "";
+      el.style.transition = "";
+      dragging = false;
+      dy = 0;
+    };
+    const onStart = (e: TouchEvent) => {
+      startY = e.touches[0]!.clientY;
+      startT = e.timeStamp;
+      atTop = el.scrollTop <= 0;
+      dy = 0;
+      dragging = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!atTop) return;
+      dy = e.touches[0]!.clientY - startY;
+      if (dy <= 0) {
+        if (dragging) reset();
+        return;
+      }
+      dragging = true;
+      e.preventDefault();
+      el.style.transition = "none";
+      el.style.transform = `translateY(${dy}px)`;
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (!dragging) return;
+      const speed = dy / Math.max(1, e.timeStamp - startT);
+      const close = dy > CLOSE_PX || speed > CLOSE_SPEED;
+      reset();
+      if (close) onPitchRef.current?.();
+    };
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchmove", onMove, { passive: false });
+    el.addEventListener("touchend", onEnd);
+    el.addEventListener("touchcancel", reset);
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", onEnd);
+      el.removeEventListener("touchcancel", reset);
+      reset();
+    };
+  }, [dock, pitchOpen]);
   useEffect(() => {
     const el = pinnedRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -615,7 +684,7 @@ export function TransportBar({
       />
     )}
 
-    <div className="kv-transport" id="transport-settings">
+    <div className="kv-transport" id="transport-settings" ref={settingsRef}>
       {/* ⚠ A wrapper that is `display: contents` everywhere but the phone's fold, so it changes no
           layout: the rows stay flex items of `.kv-transport`. The fold animates ONE grid row from
           0fr to 1fr, and two siblings cannot collapse together without something to hold them. */}

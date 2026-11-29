@@ -69,7 +69,9 @@ pinned-top row described further down are the WIDE-window and pre-2026-11-25 sto
 ```
 
 ⚙ (`#pitch-toggle`) opens `#transport-settings` as a sheet over the music, and a tap on the dimmed
-page (`.kv-sheet-backdrop`) or on ⚙ closes it. ⭐ **Its content is its own layout on the phone**
+page (`.kv-sheet-backdrop`) or on ⚙ closes it. ⭐ **Pulling it down closes it too** (owner, 2026-11-30), when its
+content is at the top: past 90px or with a flick faster than 0.6px/ms it closes, shorter it springs
+back; scrolled down, a downward swipe scrolls the settings as before (`TransportBar`, touch handlers). ⭐ **Its content is its own layout on the phone**
 (`ui/SettingsSheet.tsx`, design "D", owner 2026-11-29): voice CARDS, a sideways strip with all ten
 usuls (each chip draws its `pattern`), Metronom / Usul vuruşu as two pills, the page's makam
 candidates as chips plus "Tümü ›" — the native `#makam-select` laid invisibly over it —, the
