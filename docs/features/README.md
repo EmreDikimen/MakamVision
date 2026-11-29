@@ -358,6 +358,17 @@ licence-checked photograph — not infrastructure. Budget time, not money.
 
 Keep a decoded page on the reader's own machine, so a refresh does not throw it away.
 
+⭐ **Each page keeps its OWN settings** (owner, 2026-11-29: *"the pieces' settings should be
+independent"*). Beside the score and its tempo, a record stores `PageSettings`
+(`browser/recentPages.ts`): makam, usul, staff and sound transposition, voice, metronome, usul
+strokes, drum kit and loudness, accidental mode. Opening the page puts them back
+(`restoreRef` in `App.tsx`), each value checked against the app's lists first; a voice not on the
+device is ASKED about through `requestVoice`, never downloaded silently. A record written before
+that day has no settings and opens with the piece's defaults. ⚠ In one visit, a NEW read starts from
+whatever sound settings are active (only usul, makam, tempo and transposition are reset by
+`loadDoc`), and those are what its record then keeps. Verified the same day: two pages read with
+different settings, reloaded, each reopened with its own.
+
 ### Why it exists
 
 A read costs **35–55 seconds** and, since 2026-09-04, a round trip to Cloud Run. Before this, a page

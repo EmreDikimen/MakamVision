@@ -86,12 +86,35 @@ export interface RecentMeta {
   bytes: number;
 }
 
-/** A stored page, opened. The score plus the two settings that are the reader's and not the doc's. */
+/**
+ * The rest of what a reader set for ONE page (owner, 2026-11-29: *"the pieces' settings should be
+ * independent"*). Opening the page brings every one of these back; another page keeps its own.
+ * Plain strings and numbers on purpose — the store must not depend on the app's type modules, and
+ * a record written before a voice or a kit is renamed must still parse (`restoreRef` in App.tsx checks
+ * each value against the app's lists before using it).
+ */
+export interface PageSettings {
+  makam: string;
+  usul: string;
+  /** Staff and sound transposition in commas — equal unless the "Gelişmiş" dialog set them apart. */
+  transpose: number;
+  soundTranspose: number;
+  voice: string;
+  metronome: boolean;
+  percussion: boolean;
+  kit: string;
+  volume: number;
+  accidentals: string;
+}
+
+/** A stored page, opened. The score plus the settings that are the reader's and not the doc's. */
 export interface RecentPage extends RecentMeta {
   doc: NoteModelDocument;
   /** The signs a decoded page carries. Null for a page whose decode found none. */
   structure: ScoreStructure | null;
   bpm: number;
+  /** Absent on a page stored before 2026-11-29: it then opens with the piece's own defaults. */
+  settings: PageSettings | null;
 }
 
 /** What a caller hands in to write a page. `id` and `createdAt` identify the record it updates. */
@@ -103,6 +126,7 @@ export interface RecentInput {
   doc: NoteModelDocument;
   structure: ScoreStructure | null;
   bpm: number;
+  settings: PageSettings;
 }
 
 /**
@@ -225,9 +249,16 @@ export async function readPage(id: string): Promise<RecentPage | null> {
       doc: NoteModelDocument;
       structure: ScoreStructure | null;
       bpm: number;
+      settings?: PageSettings;
     };
     await touchPage(id);
-    return { ...meta, doc: parsed.doc, structure: parsed.structure ?? null, bpm: parsed.bpm };
+    return {
+      ...meta,
+      doc: parsed.doc,
+      structure: parsed.structure ?? null,
+      bpm: parsed.bpm,
+      settings: parsed.settings ?? null,
+    };
   } catch {
     return null;
   }
@@ -277,6 +308,7 @@ export async function savePage(input: RecentInput): Promise<RecentMeta[]> {
       doc: input.doc,
       structure: input.structure,
       bpm: input.bpm,
+      settings: input.settings,
     });
     const meta: RecentMeta = {
       id: input.id,

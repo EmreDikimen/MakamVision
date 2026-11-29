@@ -3,7 +3,7 @@ import { AdvancedPanel } from "./ui/AdvancedPanel";
 import { type AppError, toAppError } from "./ui/errors";
 import { Backdrop } from "./ui/ornament/Backdrop";
 import { BrandMark } from "./ui/BrandMark";
-import { DEFAULT_KIT, type KitId } from "./audio/strokeKits";
+import { DEFAULT_KIT, KITS, type KitId } from "./audio/strokeKits";
 import {
   DEFAULT_VIOLIN_TUNING,
   detectMakam,
@@ -30,7 +30,7 @@ import {
   unfoldDoc,
   withKomaDeltas,
 } from "@turkish-omr/core";
-import { DEFAULT_VOICE, type VoiceId, findVoice } from "./audio/instruments";
+import { DEFAULT_VOICE, VOICES, type VoiceId, findVoice } from "./audio/instruments";
 import {
   PRINT_NOISE,
   SIG_OVERRIDE,
@@ -79,7 +79,7 @@ import {
 } from "./instruments/InstrumentView";
 import { IosInstallHint } from "./ui/IosInstallHint";
 import { WhatsNewTour } from "./ui/WhatsNewTour";
-import { listPages } from "./browser/recentPages";
+import { listPages, type PageSettings } from "./browser/recentPages";
 import { MakamModal } from "./ui/modals/MakamModal";
 import { type MobileTab, MobileTabs } from "./ui/MobileTabs";
 import { type NavMark, injectNavMarks } from "@turkish-omr/core/labels/navmarks";
@@ -418,6 +418,37 @@ export function App() {
   // The post-decode prompt: non-null while the modal is up. Only a decode raises it — a loaded
   // sample already knows its makam and has nothing to ask.
   const [makamPrompt, setMakamPrompt] = useState<MakamDetection | null>(null);
+  // Currently-applied chromatic transposition, in commas (0 = original). A test control for the
+  // core `transpose`; later this becomes the ahenk selector (each ahenk is a fixed comma offset).
+  const [transpose, setTranspose] = useState(0);
+  // ⭐ The SOUND's shift, apart from the staff's `transpose` (owner, 2026-10-27). Equal to it
+  // unless a player set them apart in the "Gelişmiş" dialog — a transposing instrument (a "4 ses"
+  // ney, kız or mansur ney) reads one note and sounds another. Sound-only, the old `keepSheet`, is
+  // the case `transpose === 0`. The stored score (`doc`) is never mutated by either.
+  const [soundTranspose, setSoundTranspose] = useState(0);
+  /**
+   * ⭐ EVERYTHING ELSE THE READER SET FOR THIS PAGE, saved with it (owner, 2026-11-29: *"the pieces'
+   * settings should be independent"*). `useRecentPages` writes it beside the score and the tempo,
+   * and puts it back through `restoreRef` when the page is opened again.
+   */
+  const pageSettings = useMemo<PageSettings>(
+    () => ({
+      makam: makamSlug,
+      usul: usulName,
+      transpose,
+      soundTranspose,
+      voice,
+      metronome,
+      percussion,
+      kit: percussionKit,
+      volume: percussionVolume,
+      accidentals: accidentalMode,
+    }),
+    [makamSlug, usulName, transpose, soundTranspose, voice, metronome, percussion, percussionKit, percussionVolume, accidentalMode],
+  );
+  /** Set by the playback hook below (it owns the voice question); read only when a page opens. */
+  const restoreRef = useRef<(s: PageSettings) => void>(() => {});
+
   const {
     clearRecent,
     openRecent,
@@ -427,6 +458,8 @@ export function App() {
     saved,
     setSaved,
   } = useRecentPages({
+    settings: pageSettings,
+    onRestoreSettings: (ps) => restoreRef.current(ps),
     bpm,
     doc,
     loadDoc,
@@ -465,14 +498,6 @@ export function App() {
   useEffect(() => {
     if (editMode) setReadNote(null);
   }, [editMode]);
-  // Currently-applied chromatic transposition, in commas (0 = original). A test control for the
-  // core `transpose`; later this becomes the ahenk selector (each ahenk is a fixed comma offset).
-  const [transpose, setTranspose] = useState(0);
-  // ⭐ The SOUND's shift, apart from the staff's `transpose` (owner, 2026-10-27). Equal to it
-  // unless a player set them apart in the "Gelişmiş" dialog — a transposing instrument (a "4 ses"
-  // ney, kız or mansur ney) reads one note and sounds another. Sound-only, the old `keepSheet`, is
-  // the case `transpose === 0`. The stored score (`doc`) is never mutated by either.
-  const [soundTranspose, setSoundTranspose] = useState(0);
   const [transposeOpen, setTransposeOpen] = useState(false);
   // Step-2c strip export: SheetView reports its measure geometry here; the panel previews one strip.
   const [layout, setLayout] = useState<SheetLayout | null>(null);
@@ -1096,6 +1121,30 @@ export function App() {
     voicesApproved,
     writeOut,
   });
+
+  // A stored page's own settings, put back when it is opened (see `pageSettings`). Every value is
+  // checked against the app's lists first: a record outlives renames, and a stale value must fall
+  // back to the piece's default rather than break the transport.
+  restoreRef.current = (ps: PageSettings) => {
+    if (findUsul(ps.usul)) setUsulName(ps.usul);
+    if (ps.makam === "" || MAKAM_OPTIONS.some((m) => m.slug === ps.makam)) setMakamSlug(ps.makam);
+    if (Number.isFinite(ps.transpose)) setTranspose(ps.transpose);
+    if (Number.isFinite(ps.soundTranspose)) setSoundTranspose(ps.soundTranspose);
+    setMetronome(!!ps.metronome);
+    setPercussion(!!ps.percussion);
+    if (KITS.some((k) => k.id === ps.kit)) setPercussionKit(ps.kit as KitId);
+    if (Number.isFinite(ps.volume)) applyPercussionVolume(ps.volume);
+    if (ps.accidentals === "every" || ps.accidentals === "keysig" || ps.accidentals === "measure")
+      setAccidentalMode(ps.accidentals);
+    // ⚠ Through `requestVoice`, like every other voice change: a voice not on the device is ASKED
+    // about (20–35 MB), never downloaded just because a page was opened; a "no" keeps the current one.
+    const v = VOICES.find((x) => x.id === ps.voice)?.id;
+    if (v && v !== voice)
+      requestVoice(v, () => {
+        void backend.ensureVoice(v);
+        setVoice(v);
+      });
+  };
 
   // Apply a transposition. The stored `doc` is NOT mutated — `transpose`/`soundTranspose` are applied
   // when deriving `displayDoc` (what's drawn) and the playback timeline. We recompute the

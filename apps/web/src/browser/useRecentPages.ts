@@ -12,6 +12,7 @@ import {
   deletePage,
   renamePage,
   clearPages,
+  type PageSettings,
 } from "./recentPages";
 import { makamDisplay, type NoteModelDocument, type MakamDetection } from "@turkish-omr/core";
 import { SAVE_DEBOUNCE_MS } from "./urlParams";
@@ -32,6 +33,8 @@ export function useRecentPages({
   setRawDecode,
   setSampleFile,
   structure,
+  settings,
+  onRestoreSettings,
 }: {
   bpm: number;
   doc: NoteModelDocument | null;
@@ -44,6 +47,10 @@ export function useRecentPages({
   setRawDecode: (value: SetStateAction<RawDecode | null>) => void;
   setSampleFile: (value: SetStateAction<string>) => void;
   structure: ScoreStructure | null;
+  /** Everything else the reader set for the page on screen — saved with it (2026-11-29). */
+  settings: PageSettings;
+  /** Puts a stored page's settings back, after `loadDoc` has set the piece's own defaults. */
+  onRestoreSettings: (s: PageSettings) => void;
 }) {
   // ── The pages this browser has already read (owner, 2026-09-05) ─────────────────────────────
   // A decode costs 35–55 s and a round trip to Cloud Run, and a page refresh used to throw it away.
@@ -89,10 +96,10 @@ export function useRecentPages({
       // taken at the moment of writing. It is stored BESIDE the name, never inside it: baked into
       // the name string it would go stale on any of those three, and a rename would delete it.
       const makam = makamSlug ? makamDisplay(makamSlug) : "";
-      void savePage({ ...saved, makam, doc, structure, bpm }).then(setRecent);
+      void savePage({ ...saved, makam, doc, structure, bpm, settings }).then(setRecent);
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(t);
-  }, [saved, doc, structure, bpm, makamSlug]);
+  }, [saved, doc, structure, bpm, makamSlug, settings]);
 
   /**
    * Install a stored page.
@@ -120,6 +127,8 @@ export function useRecentPages({
       setSaved({ id: p.id, name: p.name, createdAt: p.createdAt });
       // After `loadDoc`, which sets the piece's own estimate: a tempo the reader chose wins over it.
       if (p.bpm > 0) setBpm(p.bpm);
+      // …and so do the rest of its settings (usul, makam, transposition, sound) — each page its own.
+      if (p.settings) onRestoreSettings(p.settings);
       // `readPage` touched the record, so the order has changed.
       void listPages().then(setRecent);
     });
