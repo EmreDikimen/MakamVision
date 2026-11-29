@@ -97,6 +97,20 @@ export const TR = {
     iosHintDismiss: "Kapat",
   },
 
+  // The one-time tour of the phone layout (owner, 2026-11-29). Two titles, one set of steps: a
+  // reader who used the old layout is told it changed; a newcomer just gets the tour.
+  tour: {
+    titleReturning: "Arayüz yenilendi",
+    titleNew: "Kısa bir tanıtım",
+    count: (i: number, n: number) => `${i} / ${n}`,
+    stepBar: "Çal, durdur ve tempo artık ekranın altında — nota boyunca hep elinizin altında.",
+    stepSettings: "Çalgı sesi, usul, makam ve gece modu artık ⚙ düğmesinde.",
+    stepEdit: "Yanlış okunan bir notayı Düzenle'den düzeltebilirsiniz.",
+    skip: "Geç",
+    next: "İleri",
+    done: "Tamam",
+  },
+
   // The light / dark switch (2026-10-01).
   theme: {
     label: "Gece modu",

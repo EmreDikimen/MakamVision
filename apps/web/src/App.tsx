@@ -77,6 +77,8 @@ import {
   voiceForInstrument,
 } from "./instruments/InstrumentView";
 import { IosInstallHint } from "./ui/IosInstallHint";
+import { WhatsNewTour } from "./ui/WhatsNewTour";
+import { listPages } from "./browser/recentPages";
 import { MakamModal } from "./ui/modals/MakamModal";
 import { type MobileTab, MobileTabs } from "./ui/MobileTabs";
 import { type NavMark, injectNavMarks } from "@turkish-omr/core/labels/navmarks";
@@ -444,6 +446,14 @@ export function App() {
    * (`saved.id`): opening another page hides it, a new read replaces it, ✕ or entering edit mode
    * (the advice taken) closes it.
    */
+  /** The browser already held a stored page when the app opened: this reader used the old
+   *  layout, and the tour says "Arayüz yenilendi" to them (WhatsNewTour). Read once, at boot —
+   *  the page a read stores later must not count. */
+  const [hadPagesAtBoot, setHadPagesAtBoot] = useState(false);
+  useEffect(() => {
+    void listPages().then((l) => setHadPagesAtBoot(l.length > 0));
+  }, []);
+
   const [readNote, setReadNote] = useState<{ id: string; notes: number } | null>(null);
   useEffect(() => {
     if (omrStatus?.state === "done" && omrStatus.kind === "page" && saved)
@@ -1584,6 +1594,13 @@ export function App() {
           it draws anything at all. */}
       <VoiceSwitchNotice status={voiceStatus} />
       <IosInstallHint />
+      {/* The one-time tour of the phone layout (2026-11-29) — see the component's header. */}
+      {!SIG_TOLERANT && (
+        <WhatsNewTour
+          ready={isPhone && !!doc && mobileTab === "nota" && !editMode && !fullScreen}
+          returning={hadPagesAtBoot}
+        />
+      )}
 
       {SHOW_DEV_PANEL && (
       <AdvancedPanel

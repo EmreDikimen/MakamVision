@@ -3866,3 +3866,109 @@
 .kv-page[data-ready="1"]:not([data-mtab="pages"]) .kv-ios-hint {
   display: none;
 }
+
+/* ── The one-time tour (2026-11-29, `ui/WhatsNewTour.tsx`) ─────────────────────────────────────
+ * The spotlight is a box over the target whose 200vmax shadow IS the dimmed page, so the hole and
+ * the dim are one element and cannot drift apart. It GLIDES between targets (top/left/size
+ * transition) and its gold ring pulses. Above the tab bar (45) and the docked bar (44). */
+.kv-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  animation: kv-tour-in 260ms ease both;
+}
+.kv-tour__spot {
+  position: fixed;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 200vmax rgb(8 12 24 / 0.62);
+  transition:
+    top 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.kv-tour__spot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--gold);
+  animation: kv-tour-pulse 1.6s ease-out infinite;
+}
+.kv-tour__card {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+  color: var(--ink);
+  animation: kv-tour-card 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kv-tour__kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+.kv-tour__count {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+.kv-tour__text {
+  margin: 0 0 var(--space-4);
+  color: var(--ink-soft);
+}
+.kv-tour__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.kv-tour__actions > .kv-btn {
+  min-height: var(--control-h);
+  min-width: 88px;
+}
+/* The card's pointer: a small rotated square at its bottom edge, over the spotlight. */
+.kv-tour__arrow {
+  position: absolute;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--paper-raised);
+  border-right: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  transform: rotate(45deg);
+}
+@keyframes kv-tour-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kv-tour-card {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kv-tour-pulse {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv-tour,
+  .kv-tour__card,
+  .kv-tour__spot::after {
+    animation: none;
+  }
+  .kv-tour__spot {
+    transition: none;
+  }
+}

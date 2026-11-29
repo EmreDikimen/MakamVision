@@ -251,6 +251,11 @@ folded it would be left with a shut toolbox and no way to open it. The wide wind
 ⭐ **A grab bar says so** (owner, 2026-09-28): the 40×5px rounded bar in the title bar's top edge, the
 mark every phone bottom sheet carries. Phone only, decoration only — the bar under it is the target.
 
+⭐ **A one-time tour shows the new layout** (owner, 2026-11-29): three spotlight steps — the docked
+bar, ⚙, the Düzenle tab — on the first score on the Nota tab, after any prompt closes. A reader
+whose browser held a stored page at boot is told "Arayüz yenilendi", anyone else "Kısa bir
+tanıtım". Phone only; contract in [APP-RULES.md](../APP-RULES.md).
+
 ⭐ **After a read, the Nota tab says so** (UI review item 5, 2026-11-25): a one-time note,
 `[data-omr="read-note"]`, "Sayfa okundu — N nota" plus where to fix a wrong note, closed by ✕ or by
 entering edit mode, tied to the record the read opened. The status line on Sayfalar is one plain

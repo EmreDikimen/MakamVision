@@ -344,6 +344,14 @@ style being a per-piece coin.
 `[data-omr="sign-hit"][data-bar][data-sign]`, the unfinished `‖:`
 `[data-omr="open-repeat"][data-bar]`, and a refusal's `.kv-toolbox__hint[data-refused]`.
 
+### The one-time tour (2026-11-29)
+
+`#tour[data-tour-kind="returning"|"new"][data-step]`, with `#tour-next` and `#tour-skip`
+(`ui/WhatsNewTour.tsx`). ⚠ **Never shown under `navigator.webdriver`** — its backdrop would swallow
+every click a check makes, like a modal — so a check that wants it passes **`?tour=1`**; `?tour=0`
+marks it seen. Phone only, on the Nota tab, once no `[role="dialog"]` is open. "Seen" is the
+localStorage key `kvTourSeen.2026-11`; "returning" means a stored page existed when the app opened.
+
 ### The stored-page list
 
 `#recent[data-omr="recent"][data-count][data-current]`, one
