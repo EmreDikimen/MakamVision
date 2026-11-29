@@ -4389,10 +4389,6 @@
   background: var(--rule);
 }
 @media (max-width: 700px) {
-  /* Room above the score for the island. */
-  .kv-page[data-island] {
-    padding-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px + var(--space-3));
-  }
   /* The instrument view's head used to stick under the pinned row; the island owns the top now. */
   .kv-page[data-island][data-view="instrument"] .kv-card__head {
     position: static;
@@ -4498,4 +4494,49 @@
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
+}
+
+/* ── The score IS the page on a phone (owner, 2026-11-29) ──────────────────────────────────────
+ * "Sayfa olacak": no framed card with margins. Between the island on top and the two bars at the
+ * bottom, the sheet fills the screen edge to edge, in the sheet's own colour, and is at least one
+ * screen tall so a short piece leaves no band of page colour under it. ⚠ Only the BOX changes —
+ * `.kv-score` is untouched (no transform, no font); the engraving is fitted to the wider box by
+ * `contentWidth` as always, which is a re-engrave and not a zoom. */
+@media (max-width: 700px) {
+  .kv-page[data-island]:not([data-mtab="pages"]) {
+    padding-top: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .kv-page[data-island]:not([data-mtab="pages"]) > .kv-card {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #ffffff;
+    min-height: 100dvh;
+    /* Room for the island over the top of the sheet. */
+    padding-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px + var(--space-2));
+    box-sizing: border-box;
+  }
+  :root[data-theme="dark"] .kv-page[data-island]:not([data-mtab="pages"]) > .kv-card {
+    background: #172038;
+  }
+  /* The instrument view keeps the page's own night/day ground, as it did inside the card. */
+  .kv-page[data-island][data-view="instrument"]:not([data-mtab="pages"]) > .kv-card {
+    background: var(--paper-raised);
+  }
+  .kv-page[data-island]:not([data-mtab="pages"]) > .kv-readnote {
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px + var(--space-2));
+    left: 12px;
+    right: 12px;
+    z-index: 39;
+    margin: 0;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  }
+  /* The island belongs to a score: never over the upload screen and the page list. */
+  .kv-page[data-mtab="pages"] .kv-island {
+    display: none;
+  }
 }

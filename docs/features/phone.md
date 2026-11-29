@@ -271,6 +271,12 @@ one-time toast (`[data-omr="seek-hint"]`, `kvSeekHintSeen`) and waits for the re
 the instrument view the instrument is chips (`[data-instrument-chip]`); `#instrument-pick` is the
 wide window's.
 
+⭐ **THE SCORE IS THE PAGE** (owner, 2026-11-29): with the island up, no framed card — the sheet
+fills the screen edge to edge in its own colour (white by day, `#172038` at night), at least one
+screen tall, the island floating on it and the two bars under it. Only the BOX changed; the
+engraving is re-fitted to the wider box (staves measured 43–347px → 26–370px at 393px). The
+"Sayfa okundu" note floats under the island. Never on the Sayfalar tab.
+
 ⭐ **A one-time tour shows the new layout** (owner, 2026-11-29): three spotlight steps — the docked
 bar, ⚙, the Düzenle tab — on the first score on the Nota tab, after any prompt closes. A reader
 whose browser held a stored page at boot is told "Arayüz yenilendi", anyone else "Kısa bir
