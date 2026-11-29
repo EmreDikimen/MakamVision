@@ -4599,3 +4599,22 @@
     order: 2;
   }
 }
+@media (max-width: 700px) {
+  /* ⭐ Inside the bar card, the STAFF first (owner, 2026-11-29: "ölçü 1/60, ölçüyü çal, ölçüyü
+     düzenle kısmı da notanın altında olsun, enstrüman ve notalar daha yakın olsun diye"): the bar's
+     notes sit right under the instrument that plays them; its title, arrows and buttons follow. */
+  .kv-page[data-island] .kv-measure__row {
+    order: -1;
+  }
+  .kv-page[data-island] .kv-measure {
+    padding-top: var(--space-1);
+  }
+}
+@media (max-width: 700px) {
+  /* The bar's drawing keeps ~80px of headroom above the staff for ledger-line notes; 28px of it is
+     given back so the staff sits closer to the instrument. ~52px remain, which still holds a note
+     three ledger lines up with its stem (the measure card's engraving is not a training strip). */
+  .kv-page[data-island] .kv-measure__sheet {
+    margin-top: -28px;
+  }
+}

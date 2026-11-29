@@ -280,7 +280,9 @@ engraving is re-fitted to the wider box (staves measured 43–347px → 26–370
 controls keep a 16px gutter — and the room under the last line belongs to the sheet (card bottom =
 page bottom, measured). ⭐ **Instrument on top, the bar under it** (owner, 2026-11-29), overturning
 "the card goes first" on the phone: measured at 393×800 the bar card starts at 481px under the
-kanun, 854 under the violin, 830 under the clarinet — the last two below the first screen.
+kanun, 854 under the violin, 830 under the clarinet — the last two below the first screen. Inside the bar card the STAFF comes first, then "Ölçü n / N", the
+arrows and the buttons (owner, same day), and the staff gives back 28px of its ~80px ledger-line
+headroom: instrument-to-staff-lines went 117px → 89px under the kanun.
 
 ⭐ **A one-time tour shows the new layout** (owner, 2026-11-29): three spotlight steps — the docked
 bar, ⚙, the Düzenle tab — on the first score on the Nota tab, after any prompt closes. A reader
