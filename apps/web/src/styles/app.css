@@ -2967,7 +2967,9 @@
     width: auto;
   }
 
-  /* The instrument and its measure card stop being two columns. ⚠ The CARD GOES FIRST, above the
+  /* The instrument and its measure card stop being two columns. ⛔ OVERTURNED on the phone's island
+     layout, 2026-11-29 (owner: "notayı alta taşı, enstrüman üstte olsun") — see the end of this file;
+     what follows still holds for a narrow window without the island. ⚠ The CARD GOES FIRST, above the
      instrument, and that order is the point rather than a tidy-up: the drawings are capped at
      72–74dvh, so on a phone an instrument-first order puts the notation entirely below the fold —
      you would have to scroll away from the fingering to read the bar it is fingering. The reading
@@ -4538,5 +4540,62 @@
   /* The island belongs to a score: never over the upload screen and the page list. */
   .kv-page[data-mtab="pages"] .kv-island {
     display: none;
+  }
+}
+
+/* ── The instrument view is the page too (owner, 2026-11-29: "aynı şeyi enstrüman üzerinde tabı
+ * için de yap") ─────────────────────────────────────────────────────────────────────────────────
+ * No inner margin on the score box and no boxed measure card: the instrument and the bar's staff
+ * run edge to edge; only the controls and the text keep a 16px gutter so they do not touch the
+ * glass. The measure card becomes a BAND between two hairlines. ⚠ `.kv-score` only loses padding,
+ * which this file already varies (full screen narrows it) — never a transform or a font. */
+@media (max-width: 700px) {
+  .kv-page[data-island][data-view="instrument"]:not([data-mtab="pages"]) .kv-score {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .kv-page[data-island][data-view="instrument"] .kv-instrument__picker,
+  .kv-page[data-island][data-view="instrument"] .kv-fingerboard__controls,
+  .kv-page[data-island][data-view="instrument"] .kv-instrument__hint,
+  .kv-page[data-island][data-view="instrument"] .kv-instrument p {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  .kv-page[data-island][data-view="instrument"] .kv-measure {
+    margin-inline: 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  .kv-page[data-island][data-view="instrument"] .kv-measure__row {
+    margin-inline: calc(var(--space-4) * -1);
+  }
+}
+@media (max-width: 700px) {
+  /* The room under the last line belongs to the SHEET, not the page: otherwise the end of a piece
+     shows a band of page colour above the bars. Same height as the page's own rule (bars + 16px). */
+  .kv-page[data-island][data-mtab="nota"]:has(> .kv-transport--dock) {
+    padding-bottom: 0;
+  }
+  .kv-page[data-island][data-mtab="nota"]:has(> .kv-transport--dock) > .kv-card {
+    padding-bottom: calc(var(--mtabs-real-h, calc(var(--mtab-h) + env(safe-area-inset-bottom, 0px))) + var(--dock-h, 60px) + var(--space-4));
+  }
+}
+
+/* ⭐ INSTRUMENT ON TOP, THE BAR UNDER IT (owner, 2026-11-29: "notayı alta taşı, enstrüman üstte
+   olsun"), overturning "the card goes first" above. Known cost, said when it was decided: a drawing
+   is 62–74dvh tall, so the bar's notation now starts below the first screen — the reader scrolls to
+   it. Phone island layout only; a wide window keeps its order. */
+@media (max-width: 700px) {
+  .kv-page[data-island] .kv-instrument__stage {
+    order: 1;
+  }
+  .kv-page[data-island] .kv-measure {
+    order: 2;
   }
 }
