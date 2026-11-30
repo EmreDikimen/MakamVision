@@ -65,6 +65,9 @@ export function MeasureCard({
   player = false,
   infoOpen = false,
   onInfo,
+  playState = "stopped",
+  onPlayPause,
+  onPlayFrom,
 }: {
   /** The WRITTEN score — the same document the sheet draws. */
   doc: NoteModelDocument;
@@ -110,6 +113,11 @@ export function MeasureCard({
   /** ⓘ: are the instrument's reading notes shown? (player only) */
   infoOpen?: boolean;
   onInfo?: () => void;
+  /** Player only (2026-11-30): the big button plays the WHOLE piece from this bar and is the
+   *  transport's own Play / Pause, so it says what is happening; "Sadece bu ölçü" plays one bar. */
+  playState?: "stopped" | "playing" | "paused";
+  onPlayPause?: () => void;
+  onPlayFrom?: (m: Measure) => void;
 }) {
   const measures = useMemo(() => groupMeasures(doc), [doc]);
   const total = measures.length;
@@ -267,34 +275,69 @@ export function MeasureCard({
             </div>
             <div className="kv-mplayer__transport">
               {arrow(-1)}
+              <span className="kv-mplayer__bigwrap">
+                <button
+                  id="measure-play-all"
+                  type="button"
+                  className="kv-mplayer__play"
+                  data-play-state={playState}
+                  aria-label={playState === "playing" ? TR.measure.pauseAll : TR.measure.playFrom}
+                  title={playState === "playing" ? TR.measure.pauseAll : TR.measure.playFromTitle}
+                  disabled={!measure || !canPlay}
+                  onClick={() => {
+                    if (!measure) return;
+                    if (playState === "stopped") {
+                      // The card goes along with the music it just started.
+                      setFollow(true);
+                      onPlayFrom?.(measure);
+                    } else onPlayPause?.();
+                  }}
+                >
+                  {playState === "playing" ? (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5l12 7-12 7z" />
+                    </svg>
+                  )}
+                </button>
+                <span className="kv-mplayer__caption" aria-hidden="true">
+                  {playState === "playing" ? TR.measure.pauseAll : playState === "paused" ? TR.measure.resumeAll : TR.measure.playFrom}
+                </span>
+              </span>
+              {arrow(1)}
+            </div>
+            <div className="kv-mplayer__pills">
               <button
                 id="measure-play"
                 type="button"
-                className="kv-mplayer__play"
+                className="kv-mplayer__pill"
                 title={TR.measure.playTitle}
-                aria-label={TR.measure.play}
                 disabled={!measure || !canPlay}
                 onClick={() => {
                   if (!measure) return;
+                  // Pressing play PINS the bar — see the classic card.
                   setPinned(shown);
                   setFollow(false);
                   onPlayMeasure(measure);
                 }}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5l12 7-12 7z" />
                 </svg>
+                {TR.measure.playOnly}
               </button>
-              {arrow(1)}
-            </div>
-            <div className="kv-mplayer__pills">
               <button
                 id="measure-edit"
                 type="button"
-                className="kv-mplayer__pill"
+                className="kv-mplayer__pill kv-mplayer__pill--icon"
                 data-edit-mode={editMode ? "on" : "off"}
                 aria-pressed={editMode}
-                title={TR.measure.editTitle}
+                aria-label={TR.measure.edit}
+                title={TR.measure.edit}
                 disabled={!measure}
                 onClick={() => {
                   if (!measure) return;
@@ -307,13 +350,13 @@ export function MeasureCard({
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M4 20l1-4L16 5a2 2 0 0 1 3 3L8 19z" />
                 </svg>
-                {editMode ? TR.measure.editing : TR.measure.editShort}
               </button>
               <button
                 id="measure-follow"
                 type="button"
-                className="kv-mplayer__pill"
-                title={TR.measure.followTitle}
+                className="kv-mplayer__pill kv-mplayer__pill--icon"
+                title={TR.measure.follow}
+                aria-label={TR.measure.follow}
                 aria-pressed={follow}
                 onClick={() => {
                   setPinned(shown);
@@ -325,7 +368,6 @@ export function MeasureCard({
                   <path d="M17 11v9" />
                   <path d="M14 17l3 3 3-3" />
                 </svg>
-                {TR.measure.follow}
               </button>
               {onInfo && (
                 <button

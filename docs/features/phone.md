@@ -288,7 +288,18 @@ headroom: instrument-to-staff-lines went 117px → 89px under the kanun. ⭐ **T
 `player`): under the staff, "ÖLÇÜ" with a thin progress line and "n / N", then ‹ · a big round ▶
 (`#measure-play`) · ›, then three pills — Düzenle (`#measure-edit`), Çalınanı izle (`#measure-follow`)
 and ⓘ (`#measure-info`), which unfolds the instrument's reading note (`[data-omr="instrument-hint"]`,
-hidden until then). Same ids and handlers as the classic card, which a wide window keeps.
+hidden until then).
+
+⭐ **Two plays** (owner, same day): the big button (`#measure-play-all`,
+`data-play-state`) plays the WHOLE piece from this bar and is then the transport's own Pause / Devam,
+its caption saying which; "Sadece bu ölçü" (`#measure-play`) plays the one bar. Düzenle, Çalınanı izle
+and ⓘ are icons beside it (four labelled pills do not fit 393px). The classic card, which a wide
+window keeps, is unchanged.
+
+⚠ **`svh`, not `dvh`, for the instrument drawings and the page's
+min-height** (2026-11-30): `dvh` follows the URL bar as it slides away, so the violin, the clarinet
+and the kanun shrank and grew on every scroll. `svh` is the same screen-with-the-bar height and does
+not move. Not reproducible headless (no URL bar there) — checked on the owner's phone only.
 The transposition picker and the "Gelişmiş" dialog's two pickers are
 `ui/kit/NiceSelect.tsx` (2026-11-30): still real `<select>`s, the OS arrow replaced by a chevron 16px
 in, shaped like the sheet's other controls. Its sideways scrollbar is never drawn on a phone (owner,

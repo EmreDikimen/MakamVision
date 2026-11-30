@@ -439,6 +439,12 @@ export const TR = {
     // and ⓘ for the instrument's reading notes.
     label: "ÖLÇÜ",
     editShort: "Düzenle",
+    // The player's two plays (2026-11-30): the big button is the whole piece from this bar.
+    playFrom: "Buradan çal",
+    playFromTitle: "Eseri bu ölçüden sonuna kadar çalar",
+    pauseAll: "Duraklat",
+    resumeAll: "Devam",
+    playOnly: "Sadece bu ölçü",
     info: "Nasıl okunur?",
     followTitle: "Açıkken gösterilen ölçü, çalınan ölçüyle birlikte ilerler",
     empty: "Bu eserde gösterilecek ölçü yok.",

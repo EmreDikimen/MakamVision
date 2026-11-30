@@ -1965,6 +1965,9 @@
      the violin survives on a phone, and `vh` measures the screen a phone does not have. */
   height: min(72vh, 760px);
   height: min(72dvh, 760px);
+  /* `svh` where supported (2026-11-30): the screen WITH the URL bar showing, like `dvh` — but it does
+     not change while the bar slides away, so the violin no longer shrinks and grows on every scroll. */
+  height: min(72svh, 760px);
   width: auto;
   max-width: 100%;
 }
@@ -2066,6 +2069,7 @@
   /* ⚠ `dvh` — same reason as the violin above. */
   height: min(74vh, 780px);
   height: min(74dvh, 780px);
+  height: min(74svh, 780px); /* stable while scrolling — see the violin */
   width: auto;
   max-width: 100%;
 }
@@ -2240,6 +2244,7 @@
      unit changes, so the derivation in the comment above holds. */
   max-width: min(1100px, 113vh);
   max-width: min(1100px, 113dvh);
+  max-width: min(1100px, 113svh); /* stable while scrolling — see the violin */
 }
 
 /* ⚠ The BLOCK is centred, the TEXT is not. Eight lines of centred prose under a picture is the
@@ -4508,6 +4513,7 @@
     box-shadow: none;
     background: #ffffff;
     min-height: 100dvh;
+    min-height: 100svh; /* stable while the URL bar slides */
     /* Room for the island over the top of the sheet. */
     padding-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px + var(--space-2));
     box-sizing: border-box;
@@ -4804,4 +4810,17 @@
 .kv-mplayer__pill:disabled {
   opacity: 0.5;
   cursor: default;
+}
+/* The big button and what it does, under it (2026-11-30). */
+.kv-mplayer__bigwrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px; /* the caption's height, so the three buttons stay on one centre line */
+}
+.kv-mplayer__caption {
+  font-size: var(--text-xs);
+  color: var(--ink-faint);
+  line-height: 12px;
 }

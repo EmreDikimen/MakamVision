@@ -1543,6 +1543,9 @@ export function App() {
               timeline && perf && drawnDoc && (
                 <InstrumentView
                   chips={isPhone}
+                  playState={playState}
+                  onPlayPause={onPlayPause}
+                  onPlayFrom={(m) => onSeekMs(playStartMs(m))}
                   doc={perf.doc}
                   // ⚠ The WRITTEN score, for the measure card only — the same document the sheet
                   // draws, so a bar inside a repeat is ONE bar there however often it sounds. The

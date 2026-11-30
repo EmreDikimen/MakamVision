@@ -94,6 +94,9 @@ export function InstrumentView({
   tuning,
   onTuning,
   chips = false,
+  playState,
+  onPlayPause,
+  onPlayFrom,
 }: {
   /** The PERFORMANCE document — what the three instrument drawings read. See the ⚠ at the call
    *  site in App: on a folded score the written page has no event under a second-pass index. */
@@ -125,6 +128,10 @@ export function InstrumentView({
   /** PHONE (2026-11-29, design "Ü3"): the instrument is three chips instead of a select. A wide
    *  window keeps `#instrument-pick`, which `smoke:editor` drives. */
   chips?: boolean;
+  /** For the phone's bar player: the transport's state and controls, and "play from this bar". */
+  playState?: "stopped" | "playing" | "paused";
+  onPlayPause?: () => void;
+  onPlayFrom?: (m: Measure) => void;
 }) {
   // ⚠ The load note is shown only for the instrument actually chosen here. `voiceStatus` reports
   // whatever the transport last asked for, so without this a clarinet download would appear to be
@@ -248,6 +255,9 @@ export function InstrumentView({
           onEditMeasure={onEditMeasure}
           renderBar={renderBar}
           player={chips}
+          playState={playState}
+          onPlayPause={onPlayPause}
+          onPlayFrom={onPlayFrom}
           infoOpen={hintsOpen}
           onInfo={chips ? () => setHintsOpen((v) => !v) : undefined}
         />
