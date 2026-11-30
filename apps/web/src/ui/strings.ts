@@ -435,6 +435,11 @@ export const TR = {
     prev: "Önceki ölçü",
     next: "Sonraki ölçü",
     follow: "Çalınanı izle",
+    // The phone's player layout (2026-11-30): a label over the progress line, a shorter edit pill,
+    // and ⓘ for the instrument's reading notes.
+    label: "ÖLÇÜ",
+    editShort: "Düzenle",
+    info: "Nasıl okunur?",
     followTitle: "Açıkken gösterilen ölçü, çalınan ölçüyle birlikte ilerler",
     empty: "Bu eserde gösterilecek ölçü yok.",
     hint:

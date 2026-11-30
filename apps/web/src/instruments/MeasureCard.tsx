@@ -62,6 +62,9 @@ export function MeasureCard({
   onPlayMeasure,
   onEditMeasure,
   renderBar,
+  player = false,
+  infoOpen = false,
+  onInfo,
 }: {
   /** The WRITTEN score — the same document the sheet draws. */
   doc: NoteModelDocument;
@@ -97,6 +100,16 @@ export function MeasureCard({
    * whether the playhead belongs to the bar on screen at all.
    */
   renderBar: (m: Measure, opts: { contentWidth: number; showCursor: boolean }) => ReactNode;
+  /**
+   * ⭐ THE PHONE'S PLAYER LAYOUT (owner, 2026-11-30, design "Ö1"): the staff first, then "ÖLÇÜ" with
+   * a thin progress line and "n / N", then ‹ · a big round ▶ · ›, then three quiet pills — Düzenle,
+   * Çalınanı izle and ⓘ (the instrument's reading notes, folded). Same buttons, same ids, same
+   * handlers as the classic card; only where they sit and how they look changes.
+   */
+  player?: boolean;
+  /** ⓘ: are the instrument's reading notes shown? (player only) */
+  infoOpen?: boolean;
+  onInfo?: () => void;
 }) {
   const measures = useMemo(() => groupMeasures(doc), [doc]);
   const total = measures.length;
@@ -235,6 +248,107 @@ export function MeasureCard({
       data-follow={follow ? "1" : "0"}
       data-edit-mode={editMode ? "on" : "off"}
     >
+      {player ? (
+        <>
+          <div className="kv-measure__row">
+            <div className="kv-measure__sheet" ref={frameRef}>
+              {measure && renderBar(measure, { contentWidth, showCursor: playing && live === shown })}
+            </div>
+          </div>
+          <div className="kv-mplayer">
+            <div className="kv-mplayer__where">
+              <span className="kv-mplayer__label">{TR.measure.label}</span>
+              <span className="kv-mplayer__track" aria-hidden="true">
+                <span style={{ width: `${total ? (Math.max(shown, 1) / total) * 100 : 0}%` }} />
+              </span>
+              <h3 className="kv-measure__title kv-mplayer__count">
+                {measure ? shown : 0} / {total}
+              </h3>
+            </div>
+            <div className="kv-mplayer__transport">
+              {arrow(-1)}
+              <button
+                id="measure-play"
+                type="button"
+                className="kv-mplayer__play"
+                title={TR.measure.playTitle}
+                aria-label={TR.measure.play}
+                disabled={!measure || !canPlay}
+                onClick={() => {
+                  if (!measure) return;
+                  setPinned(shown);
+                  setFollow(false);
+                  onPlayMeasure(measure);
+                }}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5l12 7-12 7z" />
+                </svg>
+              </button>
+              {arrow(1)}
+            </div>
+            <div className="kv-mplayer__pills">
+              <button
+                id="measure-edit"
+                type="button"
+                className="kv-mplayer__pill"
+                data-edit-mode={editMode ? "on" : "off"}
+                aria-pressed={editMode}
+                title={TR.measure.editTitle}
+                disabled={!measure}
+                onClick={() => {
+                  if (!measure) return;
+                  setPinned(shown);
+                  setFollow(false);
+                  onEditMeasure(measure, !editMode);
+                  if (!editMode) revealCard();
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 20l1-4L16 5a2 2 0 0 1 3 3L8 19z" />
+                </svg>
+                {editMode ? TR.measure.editing : TR.measure.editShort}
+              </button>
+              <button
+                id="measure-follow"
+                type="button"
+                className="kv-mplayer__pill"
+                title={TR.measure.followTitle}
+                aria-pressed={follow}
+                onClick={() => {
+                  setPinned(shown);
+                  setFollow((v) => !v);
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 5h16M4 10h9M4 15h7" />
+                  <path d="M17 11v9" />
+                  <path d="M14 17l3 3 3-3" />
+                </svg>
+                {TR.measure.follow}
+              </button>
+              {onInfo && (
+                <button
+                  id="measure-info"
+                  type="button"
+                  className="kv-mplayer__pill kv-mplayer__pill--icon"
+                  aria-pressed={infoOpen}
+                  aria-label={TR.measure.info}
+                  title={TR.measure.info}
+                  onClick={onInfo}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5M12 8h.01" />
+                  </svg>
+                </button>
+              )}
+            </div>
+            {!measure && <p className="kv-measure__empty">{TR.measure.empty}</p>}
+          </div>
+        </>
+      ) : (
+      <>
       <header className="kv-measure__head">
         {/* ⭐ **ON A PHONE THE ARROWS FLANK THE NUMBER, NOT THE STAFF** (owner, 2026-09-27: *"bir
             sonraki ve bir önceki ölçüye geçmek için olan butonların borderını kaldırabiliriz, biraz
@@ -316,6 +430,8 @@ export function MeasureCard({
         </button>
         {!measure && <p className="kv-measure__empty">{TR.measure.empty}</p>}
       </footer>
+      </>
+      )}
     </section>
   );
 }

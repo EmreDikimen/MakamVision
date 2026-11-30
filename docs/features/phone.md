@@ -284,7 +284,12 @@ page bottom, measured). ⭐ **Instrument on top, the bar under it** (owner, 2026
 "the card goes first" on the phone: measured at 393×800 the bar card starts at 481px under the
 kanun, 854 under the violin, 830 under the clarinet — the last two below the first screen. Inside the bar card the STAFF comes first, then "Ölçü n / N", the
 arrows and the buttons (owner, same day), and the staff gives back 28px of its ~80px ledger-line
-headroom: instrument-to-staff-lines went 117px → 89px under the kanun. The transposition picker and the "Gelişmiş" dialog's two pickers are
+headroom: instrument-to-staff-lines went 117px → 89px under the kanun. ⭐ **The bar card is a PLAYER on a phone** (owner, 2026-11-30, design "Ö1", `MeasureCard`'s
+`player`): under the staff, "ÖLÇÜ" with a thin progress line and "n / N", then ‹ · a big round ▶
+(`#measure-play`) · ›, then three pills — Düzenle (`#measure-edit`), Çalınanı izle (`#measure-follow`)
+and ⓘ (`#measure-info`), which unfolds the instrument's reading note (`[data-omr="instrument-hint"]`,
+hidden until then). Same ids and handlers as the classic card, which a wide window keeps.
+The transposition picker and the "Gelişmiş" dialog's two pickers are
 `ui/kit/NiceSelect.tsx` (2026-11-30): still real `<select>`s, the OS arrow replaced by a chevron 16px
 in, shaped like the sheet's other controls. Its sideways scrollbar is never drawn on a phone (owner,
 2026-11-30): no bar of a 60-bar piece overflowed at 360/375/393/412px, so the bar a real phone showed

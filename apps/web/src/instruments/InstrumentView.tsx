@@ -4,6 +4,7 @@ import {
   type Timeline,
   type ViolinTuning,
 } from "@turkish-omr/core";
+import { useState } from "react";
 import { Fingerboard } from "./Fingerboard";
 import { Kanun } from "./Kanun";
 import { Clarinet } from "./Clarinet";
@@ -128,6 +129,7 @@ export function InstrumentView({
   // ⚠ The load note is shown only for the instrument actually chosen here. `voiceStatus` reports
   // whatever the transport last asked for, so without this a clarinet download would appear to be
   // this page's doing.
+  const [hintsOpen, setHintsOpen] = useState(false);
   const loadingThis = voiceStatus.voice === voiceForInstrument(instrument);
 
   return (
@@ -245,16 +247,23 @@ export function InstrumentView({
           onPlayMeasure={onPlayMeasure}
           onEditMeasure={onEditMeasure}
           renderBar={renderBar}
+          player={chips}
+          infoOpen={hintsOpen}
+          onInfo={chips ? () => setHintsOpen((v) => !v) : undefined}
         />
       </div>
 
-      <p className="kv-instrument__hint">
-        {instrument === "clarinet"
-          ? TR.instrument.hintClarinet
-          : instrument === "kanun"
-            ? TR.instrument.hintKanun
-            : TR.instrument.hintViolin}
-      </p>
+      {/* On a phone the reading notes are folded under the player's ⓘ (2026-11-30). */}
+      {(!chips || hintsOpen) && (
+        <p className="kv-instrument__hint" data-omr="instrument-hint">
+          {instrument === "clarinet"
+            ? TR.instrument.hintClarinet
+            : instrument === "kanun"
+              ? TR.instrument.hintKanun
+              : TR.instrument.hintViolin}
+          {chips && <> {TR.card.hintInstrument}</>}
+        </p>
+      )}
     </div>
   );
 }

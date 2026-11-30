@@ -407,7 +407,7 @@ export function ScoreCard({
           </details>
         </div>
       ) : (
-        viewMode === "instrument" && <p className="kv-hint">{TR.card.hintInstrument}</p>
+        !bare && viewMode === "instrument" && <p className="kv-hint">{TR.card.hintInstrument}</p>
       )}
     </section>
   );
