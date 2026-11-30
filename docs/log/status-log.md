@@ -2,12 +2,28 @@
 
 purpose: append-only dated record of completed work; the raw material behind STATUS.md
 audience: agents reconstructing why the code looks the way it does
-updated: 2026-11-25
+updated: 2026-11-30
 
 **Newest first.** This file is history: it records what was true on a date, not what to do now.
 Current state → [../STATUS.md](../STATUS.md). Abandoned plans → [superseded.md](superseded.md).
 
-## 2026-11-25 — UI review on branch `ui-simplify` (not merged, not deployed)
+## 2026-11-30 — the phone UI redesign is live
+
+`ui-simplify` fast-forwarded into `main` (25 commits, `199c504`), pushed, `deploy:app` → "Deploy is
+live!", `smoke:live` 7/7 (24-strip page read on the server; refusal path refused). Web only — the
+decode server is unchanged (`omr-decode-00012-qaw`). Since the 2026-11-25 entry below, built on the
+owner's picks: settings sheet design "D" (voice cards, all-usul strip with beat patterns, pills, makam
+chips + native "Tümü", follow in the bar); a one-time tour (returning vs new readers); per-page
+settings saved with each stored page; the floating island ("Ü3") with download and full screen, the
+engraved title as the rename button; the score and the instrument view edge to edge; instrument above
+its bar; the bar card as a player ("Ö1") with play-from-here vs this-bar-only; pull-down to close the
+sheet; dressed transposition selects; `svh` for stable instrument heights while the URL bar slides.
+Checks on the deployed commit: typecheck, `npm test`, `smoke:editor` pass; `smoke:phone` no sideways
+scroll at 4 sizes. NOT run: `smoke:build` (its local-read arm decodes in the browser — heats the
+Mac), `smoke:app`, `gate:browser`, the strip render pin. Unverified headless: the `svh` fix (no URL
+bar there) — confirmed on the owner's phone.
+
+## 2026-11-25 — UI review on branch `ui-simplify` (merged and deployed 2026-11-30, see above)
 
 Owner asked for a review of every screen and chose item by item. Built (one commit each):
 1 play bar docked at the bottom on the phone's Nota tab, settings as a ⚙ bottom sheet — first stave

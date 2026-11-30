@@ -2,13 +2,19 @@
 
 purpose: the ONLY file that states current state or next action; rewritten each session, never appended to
 audience: anyone starting work — read this before doing anything
-updated: 2026-11-25
+updated: 2026-11-30
 
 ## Now
 
 ⭐ **THE APP IS PUBLIC** — <https://komavision.netlify.app>, posted on LinkedIn by the owner on
 2026-09-05, ahead of the exam gate every plan assumed. That was the owner's call. Three things follow
 from it and are live today:
+
+⭐ **The phone UI was redesigned and is LIVE since 2026-11-30** (branch `ui-simplify` fast-forwarded
+into `main`, `deploy:app` "Deploy is live!", `smoke:live` 7/7): play bar at the bottom, ⚙ settings
+sheet, the floating island over a full-page score, the bar card as a player, per-page settings, a
+one-time tour. What and why: [features/phone.md](features/phone.md); the run of it:
+[log/status-log.md](log/status-log.md).
 
 1. ⚠ **Visitors read with ROUND 4 CONTROL `r4-ctl-stage2-last`** (owner, 2026-09-28) — Cloud Run
    revision **`omr-decode-00012-qaw`** since 2026-11-25 (same graphs; a page may carry **60** strips, up from 40),
