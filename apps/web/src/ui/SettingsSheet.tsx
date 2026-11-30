@@ -26,6 +26,7 @@ import type { VoiceStatus } from "../audio/webAudioBackend";
 import type { AccidentalMode } from "../score/vexNotes";
 import { MakamIntonation } from "./MakamIntonation";
 import { TR } from "./strings";
+import { NiceSelect } from "./kit/NiceSelect";
 
 /** One line under the voice picker: why the chosen voice is not sounding yet, or not at all. */
 export function VoiceHint({ status }: { status: VoiceStatus }) {
@@ -328,9 +329,8 @@ export function SettingsSheet(props: {
             {TR.transport.transposeAdvanced} ›
           </button>
         </p>
-        <select
+        <NiceSelect
           id="transpose"
-          className="kv-ss__select"
           aria-label={TR.transport.transpose}
           data-linked={transposeLinked ? "1" : "0"}
           value={transposeLinked ? transpose : "custom"}
@@ -346,7 +346,7 @@ export function SettingsSheet(props: {
               {label}
             </option>
           ))}
-        </select>
+        </NiceSelect>
 
         <p className="kv-ss__h">{TR.transport.accidentals}</p>
         <div className="kv-ss__seg kv-ss__seg--3" role="group" aria-label={TR.transport.accidentals} data-accidentals={accidentalMode}>

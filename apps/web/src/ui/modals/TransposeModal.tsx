@@ -11,6 +11,7 @@
  */
 import { TR } from "../strings";
 import { Modal } from "../kit/Modal";
+import { NiceSelect } from "../kit/NiceSelect";
 
 export function TransposeModal({
   sheet,
@@ -28,13 +29,13 @@ export function TransposeModal({
   onClose: () => void;
 }) {
   const select = (id: string, value: number, set: (v: number) => void) => (
-    <select id={id} value={value} onChange={(e) => set(Number(e.target.value))}>
+    <NiceSelect id={id} value={value} onChange={(e) => set(Number(e.target.value))}>
       {options.map(([commas, label]) => (
         <option key={commas} value={commas}>
           {label}
         </option>
       ))}
-    </select>
+    </NiceSelect>
   );
   return (
     <Modal
